@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLANNAD 第一季 - 第9集 (直到梦的尽头)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --clannad-pink: #ffb6c1;
+            --clannad-light-pink: #ffe4e9;
+            --clannad-dark-pink: #ff8da1;
+            --clannad-white: #ffffff;
+            --clannad-light-gray: #f9f9f9;
+            --clannad-border: #ffccd5;
+            --clannad-text-dark: #555555;
+            --clannad-text-medium: #777777;
+            --clannad-text-light: #999999;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--clannad-light-pink) 0%, var(--clannad-white) 100%);
+            color: var(--clannad-text-dark);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 25px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 25px;
+            background: var(--clannad-white);
+            border-radius: 15px;
+            border-bottom: 4px solid var(--clannad-pink);
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.15);
+            position: relative;
+        }
+
+        .nav-buttons {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: var(--clannad-pink);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: var(--clannad-dark-pink);
+            transform: translateX(-3px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--clannad-pink);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--clannad-text-medium);
+            font-weight: normal;
+            margin-top: 10px;
+        }
+
+        .player-section {
+            flex: 7;
+            background: var(--clannad-white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--clannad-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-container {
+            position: relative;
+            padding-top: 56.25%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        #videoPlayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        .player-info {
+            padding: 20px;
+            border-bottom: 1px solid var(--clannad-border);
+            background: var(--clannad-light-gray);
+        }
+
+        .current-episode {
+            font-size: 1.5rem;
+            color: var(--clannad-pink);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .episode-description {
+            font-size: 1rem;
+            color: var(--clannad-text-medium);
+            line-height: 1.5;
+        }
+
+        .player-controls {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--clannad-light-gray);
+            border-top: 1px solid var(--clannad-border);
+        }
+
+        .control-btn {
+            background: var(--clannad-pink);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 8px rgba(255, 182, 193, 0.3);
+            text-decoration: none;
+        }
+
+        .control-btn:hover {
+            background: var(--clannad-dark-pink);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(255, 141, 161, 0.4);
+        }
+
+        .playlist-section {
+            flex: 3;
+            background: var(--clannad-white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--clannad-border);
+            max-height: 750px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .playlist-header {
+            padding: 18px 20px;
+            background: var(--clannad-light-gray);
+            border-bottom: 2px solid var(--clannad-pink);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .playlist-header h2 {
+            font-size: 1.6rem;
+            color: var(--clannad-pink);
+            margin: 0;
+        }
+
+        .playlist-container {
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .episode-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .episode-item {
+            padding: 14px;
+            margin-bottom: 8px;
+            background: var(--clannad-light-gray);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+        }
+
+        .episode-item:hover {
+            background: #fff0f3;
+            transform: translateX(3px);
+            border-left: 4px solid var(--clannad-pink);
+        }
+
+        .episode-item.active {
+            background: #fff0f3;
+            border-left: 4px solid var(--clannad-pink);
+            box-shadow: 0 3px 8px rgba(255, 182, 193, 0.2);
+        }
+
+        .episode-number {
+            width: 36px;
+            height: 36px;
+            background: var(--clannad-pink);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            flex-shrink: 0;
+            color: white;
+            box-shadow: 0 2px 5px rgba(255, 182, 193, 0.3);
+        }
+
+        .episode-item.active .episode-number {
+            background: var(--clannad-dark-pink);
+        }
+
+        .episode-info {
+            flex: 1;
+        }
+
+        .episode-name {
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--clannad-text-dark);
+            margin-bottom: 2px;
+        }
+
+        .episode-subtitle {
+            font-size: 0.8rem;
+            color: var(--clannad-text-medium);
+        }
+
+        .status-message {
+            padding: 12px;
+            text-align: center;
+            color: var(--clannad-pink);
+            font-size: 0.9rem;
+            background: #fff9fb;
+            border-top: 1px solid var(--clannad-border);
+        }
+
+        /* 自定义进度条 */
+        .progress-container {
+            padding: 12px 20px;
+            background: var(--clannad-light-gray);
+            border-bottom: 1px solid var(--clannad-border);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--clannad-pink);
+            width: 0%;
+            transition: width 0.1s;
+            border-radius: 3px;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--clannad-text-medium);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            color: var(--clannad-text-light);
+            font-size: 0.85rem;
+        }
+
+        .footer-info {
+            background: var(--clannad-white);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid var(--clannad-border);
+        }
+
+        .footer-info p {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+            .playlist-section {
+                max-height: 400px;
+            }
+            .nav-buttons {
+                position: relative;
+                left: 0;
+                top: 0;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .player-section, .playlist-section {
+                border-radius: 10px;
+            }
+        }
+
+        /* 樱花飘落效果 */
+        .sakura-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .sakura {
+            position: absolute;
+            background-color: #ffb6c1;
+            border-radius: 50% 50% 0 50%;
+            opacity: 0.7;
+            animation: sakura-fall linear infinite;
+        }
+
+        @keyframes sakura-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 樱花效果 -->
+    <div class="sakura-container" id="sakuraContainer"></div>
+    
+    <div class="header-section">
+        <div class="nav-buttons">
+            <a href="http://bytv.sbwby110.dpdns.org" class="nav-btn">
+                <i class="fas fa-home"></i> 首页
+            </a>
+            <a href="http://clannad.sbwby110.dpdns.org" class="nav-btn">
+                <i class="fas fa-list"></i> 剧集总览
+            </a>
+        </div>
+        <h1>CLANNAD</h1>
+        <div class="subtitle">～クラナド～</div>
+    </div>
+
+    <div class="container">
+        <div class="player-section">
+            <div class="player-container">
+                <video id="videoPlayer" controls poster="./images/clannad-9.jpg">
+                    您的浏览器不支持HTML5视频播放
+                </video>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">00:00</span>
+                    <span id="duration">00:00</span>
+                </div>
+            </div>
+            <div class="player-info">
+                <div class="current-episode">第9集 - 直到梦的尽头</div>
+                <div class="episode-description">
+                    琴美的故事迎来高潮。朋也帮助琴美找到了父母留下的重要礼物，同时也揭开了琴美心中多年的伤痛。在夕阳下，琴美终于能够面对过去，继续前行...
+                </div>
+            </div>
+            <div class="status-message" id="statusMessage">正在加载视频，请稍候...</div>
+            <div class="player-controls">
+                <a href="http://clannad-8.sbwby110.dpdns.org" class="control-btn" id="prevBtn">
+                    <i class="fas fa-backward"></i> 上一集
+                </a>
+                <a href="http://clannad-10.sbwby110.dpdns.org" class="control-btn" id="nextBtn">
+                    下一集 <i class="fas fa-forward"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="playlist-section">
+            <div class="playlist-header">
+                <i class="fas fa-list"></i>
+                <h2>CLANNAD 第一季</h2>
+            </div>
+            <div class="playlist-container" id="playlist">
+                <!-- 播放列表将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 byTV - CLANNAD ～クラナド～ - 本网站仅供学习交流使用</p>
+        <div class="footer-info">
+            <p>CLANNAD是由Key社制作的经典催泪向游戏改编动画</p>
+            <p>讲述了一个关于亲情、友情与爱情，充满温暖与感动的故事</p>
+        </div>
+    </footer>
+
+    <script>
+        // 当前是第9集
+        const currentEpisode = 9;
+        
+        // CLANNAD第一季完整剧集列表（共23集）
+        const episodeData = [
+            { number: 1, cnTitle: "在那落樱缤纷的坡道上", jpTitle: "在那落樱缤纷的坡道上" },
+            { number: 2, cnTitle: "最初的一步", jpTitle: "最初の一歩" },
+            { number: 3, cnTitle: "落泪之后再来一次", jpTitle: "涙のあとにもう一度" },
+            { number: 4, cnTitle: "一起寻找伙伴", jpTitle: "仲間をさがそう" },
+            { number: 5, cnTitle: "有雕刻的风景", jpTitle: "雕刻のある風景" },
+            { number: 6, cnTitle: "姐姐与妹妹的创立者祭", jpTitle: "姉と妹の创立者祭" },
+            { number: 7, cnTitle: "星形的心意", jpTitle: "星形の気持ち" },
+            { number: 8, cnTitle: "消逝在黄昏的风", jpTitle: "黄昏に消える风" },
+            { number: 9, cnTitle: "直到梦的尽头", jpTitle: "夢の終わりまで" },
+            { number: 10, cnTitle: "天才少女的挑战", jpTitle: "天才少女の挑戦" },
+            { number: 11, cnTitle: "放学后的狂想曲", jpTitle: "放課後の狂想曲" },
+            { number: 12, cnTitle: "隐藏的世界", jpTitle: "かくされた世界" },
+            { number: 13, cnTitle: "回忆的庭院", jpTitle: "思い出の庭を" },
+            { number: 14, cnTitle: "Theory of Everything", jpTitle: "Theory of Everything" },
+            { number: 15, cnTitle: "困扰的问题", jpTitle: "困った問題" },
+            { number: 16, cnTitle: "3 on 3", jpTitle: "3 on 3" },
+            { number: 17, cnTitle: "不在的空间", jpTitle: "不在の空間" },
+            { number: 18, cnTitle: "逆转的秘策", jpTitle: "逆転の秘策" },
+            { number: 19, cnTitle: "新生活", jpTitle: "新しい生活" },
+            { number: 20, cnTitle: "被隐藏的过去", jpTitle: "秘められた过去" },
+            { number: 21, cnTitle: "迈向校庆", jpTitle: "学園祭にむけて" },
+            { number: 22, cnTitle: "形成双", jpTitle: "影二つ" },
+            { number: 23, cnTitle: "暑假发生的事", jpTitle: "夏休みの出来事" }
+        ];
+        
+        // 生成樱花效果
+        function createSakura() {
+            const container = document.getElementById('sakuraContainer');
+            
+            for (let i = 0; i < 15; i++) {
+                const sakura = document.createElement('div');
+                sakura.className = 'sakura';
+                
+                // 随机大小
+                const size = Math.random() * 10 + 5;
+                sakura.style.width = `${size}px`;
+                sakura.style.height = `${size}px`;
+                
+                // 随机位置
+                sakura.style.left = `${Math.random() * 100}vw`;
+                
+                // 随机颜色
+                const colors = ['#ffb6c1', '#ffc0cb', '#ffd1dc', '#ffe4e9'];
+                sakura.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 随机透明度
+                sakura.style.opacity = Math.random() * 0.5 + 0.3;
+                
+                // 随机动画时长
+                const duration = Math.random() * 15 + 10;
+                sakura.style.animationDuration = `${duration}s`;
+                
+                // 随机延迟
+                sakura.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(sakura);
+            }
+        }
+        
+        // 初始化HLS播放器 - 播放第9集的视频
+        function initHLSPlayer() {
+            const video = document.getElementById('videoPlayer');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            // 设置第9集的视频源为 clannad-9.m3u8
+            const videoSrc = './videos/clannad-9.m3u8';
+            
+            statusMessage.textContent = '正在加载视频，请稍候...';
+            
+            if (Hls.isSupported()) {
+                const hls = new Hls({
+                    debug: false,
+                    enableWorker: true,
+                    lowLatencyMode: true,
+                    backBufferLength: 90
+                });
+                
+                hls.loadSource(videoSrc);
+                hls.attachMedia(video);
+                
+                hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                    statusMessage.textContent = '视频加载完成，可以开始播放';
+                    updateDurationDisplay();
+                    video.play().catch(e => {
+                        statusMessage.textContent = '点击播放按钮开始播放';
+                    });
+                });
+                
+                // 错误处理
+                hls.on(Hls.Events.ERROR, function(event, data) {
+                    if (data.fatal) {
+                        switch(data.type) {
+                            case Hls.ErrorTypes.NETWORK_ERROR:
+                                statusMessage.textContent = '网络错误，请检查网络连接';
+                                break;
+                            case Hls.ErrorTypes.MEDIA_ERROR:
+                                statusMessage.textContent = '视频格式错误，尝试重新加载';
+                                hls.recoverMediaError();
+                                break;
+                            default:
+                                statusMessage.textContent = '视频加载失败，请刷新页面重试';
+                                hls.destroy();
+                                break;
+                        }
+                    }
+                });
+                
+                window.hls = hls;
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                // Safari浏览器支持
+                video.src = videoSrc;
+                video.addEventListener('loadedmetadata', function() {
+                    statusMessage.textContent = '视频加载完成，可以开始播放';
+                    updateDurationDisplay();
+                    video.play();
+                });
+            } else {
+                statusMessage.textContent = '您的浏览器不支持HLS视频播放，请使用Chrome、Firefox或Edge浏览器';
+            }
+        }
+        
+        // 生成播放列表
+        function generatePlaylist() {
+            const playlistContainer = document.getElementById('playlist');
+            
+            episodeData.forEach(episode => {
+                const episodeLink = document.createElement('a');
+                episodeLink.className = 'episode-link';
+                
+                // 根据命名规则生成链接
+                episodeLink.href = `http://clannad-${episode.number}.sbwby110.dpdns.org`;
+                
+                const episodeDiv = document.createElement('div');
+                episodeDiv.className = episode.number === currentEpisode ? 'episode-item active' : 'episode-item';
+                
+                episodeDiv.innerHTML = `
+                    <div class="episode-number">${episode.number}</div>
+                    <div class="episode-info">
+                        <div class="episode-name">第${episode.number}集</div>
+                        <div class="episode-subtitle">${episode.cnTitle}</div>
+                    </div>
+                `;
+                
+                episodeLink.appendChild(episodeDiv);
+                playlistContainer.appendChild(episodeLink);
+            });
+        }
+        
+        // 更新进度条和时间显示
+        function updateProgressBar() {
+            const video = document.getElementById('videoPlayer');
+            const progressFill = document.getElementById('progressFill');
+            const currentTime = document.getElementById('currentTime');
+            
+            if (video.duration && !isNaN(video.duration)) {
+                const progress = (video.currentTime / video.duration) * 100;
+                progressFill.style.width = `${progress}%`;
+                
+                // 更新时间显示
+                currentTime.textContent = formatTime(video.currentTime);
+            }
+        }
+        
+        // 更新总时长显示
+        function updateDurationDisplay() {
+            const video = document.getElementById('videoPlayer');
+            const duration = document.getElementById('duration');
+            
+            if (video.duration && !isNaN(video.duration)) {
+                duration.textContent = formatTime(video.duration);
+            }
+        }
+        
+        // 格式化时间显示 (秒 -> MM:SS)
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "00:00";
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // 点击进度条跳转
+        function setupProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const video = document.getElementById('videoPlayer');
+            
+            progressBar.addEventListener('click', function(e) {
+                if (video.duration && !isNaN(video.duration)) {
+                    const rect = progressBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    video.currentTime = percent * video.duration;
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建樱花效果
+            createSakura();
+            
+            // 生成播放列表
+            generatePlaylist();
+            
+            // 初始化播放器
+            initHLSPlayer();
+            
+            // 设置进度条
+            setupProgressBar();
+            
+            // 设置进度更新监听
+            const video = document.getElementById('videoPlayer');
+            video.addEventListener('timeupdate', updateProgressBar);
+            video.addEventListener('loadedmetadata', updateDurationDisplay);
+            
+            // 添加视频加载状态提示
+            video.addEventListener('waiting', function() {
+                document.getElementById('statusMessage').textContent = '正在缓冲视频...';
+            });
+            
+            video.addEventListener('playing', function() {
+                document.getElementById('statusMessage').textContent = '正在播放';
+            });
+            
+            video.addEventListener('ended', function() {
+                document.getElementById('statusMessage').textContent = '播放完成';
+            });
+            
+            // 添加键盘快捷键支持
+            document.addEventListener('keydown', function(e) {
+                const video = document.getElementById('videoPlayer');
+                
+                // 空格键：播放/暂停
+                if (e.code === 'Space' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    if (video.paused) {
+                        video.play();
+                        document.getElementById('statusMessage').textContent = '正在播放';
+                    } else {
+                        video.pause();
+                        document.getElementById('statusMessage').textContent = '已暂停';
+                    }
+                }
+                
+                // 左箭头：后退5秒
+                if (e.code === 'ArrowLeft' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    video.currentTime = Math.max(0, video.currentTime - 5);
+                }
+                
+                // 右箭头：前进5秒
+                if (e.code === 'ArrowRight' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    video.currentTime = Math.min(video.duration, video.currentTime + 5);
+                }
+                
+                // F键：全屏
+                if (e.code === 'KeyF' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    const playerContainer = document.querySelector('.player-container');
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    } else if (playerContainer.requestFullscreen) {
+                        playerContainer.requestFullscreen();
+                    }
+                }
+                
+                // M键：静音/取消静音
+                if (e.code === 'KeyM' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    video.muted = !video.muted;
+                    document.getElementById('statusMessage').textContent = video.muted ? '已静音' : '已取消静音';
+                }
+            });
+            
+            // 添加页面可见性变化监听
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    // 页面不可见时暂停视频
+                    video.pause();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
